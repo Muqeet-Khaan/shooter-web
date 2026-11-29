@@ -64,10 +64,14 @@ export async function verifySessionToken(
 
 export async function setSessionCookie(token: string) {
   const cookieStore = await cookies();
+  const isHttps =
+    process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ||
+    process.env.VERCEL === "1" ||
+    process.env.NETLIFY === "true";
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: Boolean(isHttps),
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
